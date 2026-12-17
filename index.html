@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0a14">
+<title>For Kat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b0a14;
+    --paper: #f6efe3;
+    --dim: rgba(246, 239, 227, 0.62);
+    --gold: #f2c14e;
+    --rose: #e86a5c;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "Inter", -apple-system, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* night sky */
+  .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(120% 80% at 50% 110%, #2a1838 0%, #140f24 45%, var(--ink) 80%); }
+  .star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle var(--d) ease-in-out infinite; animation-delay: var(--delay); }
+  @keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+
+  .screen { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column;
+    justify-content: center; padding: calc(env(safe-area-inset-top) + 64px) 28px calc(env(safe-area-inset-bottom) + 40px);
+    opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility .7s; }
+  .screen.on { opacity: 1; visibility: visible; }
+
+  .kicker { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(54px, 17vw, 96px); line-height: .95; letter-spacing: -.01em; }
+  h1 em { color: var(--gold); }
+  .lede { font-size: 17px; line-height: 1.5; color: var(--dim); margin-top: 22px; max-width: 30ch; }
+
+  .btn { appearance: none; border: 0; cursor: pointer; font: 600 16px/1 var(--sans);
+    background: var(--paper); color: var(--ink); padding: 18px 28px; border-radius: 999px; margin-top: 40px; align-self: flex-start;
+    transition: transform .15s ease; text-decoration: none; display: inline-block; }
+  .btn:active { transform: scale(.96); }
+  .btn.gold { background: var(--gold); }
+  .link { appearance: none; background: none; border: 0; color: var(--dim); font: 500 14px var(--sans);
+    text-decoration: underline; text-underline-offset: 3px; margin-top: 22px; align-self: flex-start; cursor: pointer; }
+
+  /* story player */
+  #story { padding-top: 0; padding-bottom: 0; justify-content: flex-start; }
+  .bars { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 14px; right: 14px; display: flex; gap: 5px; z-index: 3; }
+  .bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(246,239,227,.22); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--paper); }
+  .slides { position: absolute; inset: 0; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+    padding: calc(env(safe-area-inset-top) + 70px) 28px calc(env(safe-area-inset-bottom) + 70px);
+    opacity: 0; transition: opacity .6s ease; }
+  .slide.on { opacity: 1; }
+  .slide .num { font-family: var(--serif); font-style: italic; font-size: 120px; line-height: 1; color: var(--gold); opacity: .9; margin-bottom: 8px; }
+  .slide p.clue { font-family: var(--serif); font-size: clamp(34px, 9.6vw, 52px); line-height: 1.08; }
+  .slide p.clue span { display: inline; opacity: 0; transition: opacity .35s ease; }
+  .slide p.clue span.in { opacity: 1; }
+  .slide .big { font-family: var(--serif); font-size: clamp(64px, 20vw, 120px); line-height: .92; }
+  .slide .big em { color: var(--gold); }
+  .tapzones { position: absolute; inset: 0; display: flex; z-index: 2; }
+  .tapzones div { flex: 1; }
+  .tapzones div:last-child { flex: 2; }
+  .hint { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 22px); left: 0; right: 0; text-align: center;
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: rgba(246,239,227,.4); z-index: 3; pointer-events: none; }
+
+  /* guess */
+  .field { margin-top: 34px; display: flex; flex-direction: column; gap: 12px; }
+  input[type=text] { width: 100%; font: 400 28px var(--serif); color: var(--paper); background: rgba(246,239,227,.06);
+    border: 1px solid rgba(246,239,227,.25); border-radius: 16px; padding: 16px 18px; outline: none; }
+  input[type=text]:focus { border-color: var(--gold); }
+  input::placeholder { color: rgba(246,239,227,.35); }
+  .tries { display: flex; gap: 8px; margin-top: 18px; }
+  .tries b { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); transition: background .3s, transform .3s; }
+  .tries b.used { background: rgba(246,239,227,.18); transform: scale(.8); }
+  .feedback { min-height: 26px; margin-top: 16px; font-size: 17px; color: var(--rose); }
+  .feedback.warm { color: var(--gold); }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+
+  /* bridge */
+  #bridge h1 { font-size: clamp(46px, 14vw, 80px); }
+
+  /* reveal */
+  #reveal { overflow-y: auto; justify-content: flex-start; -webkit-overflow-scrolling: touch; }
+  .ticket { margin-top: 26px; background: var(--paper); color: var(--ink); border-radius: 22px; position: relative;
+    transform: translateY(40px) rotate(-2deg); opacity: 0; transition: transform 1s cubic-bezier(.2,.8,.2,1) .3s, opacity .8s ease .3s; }
+  #reveal.on .ticket { transform: none; opacity: 1; }
+  .ticket .top { padding: 26px 24px 22px; }
+  .ticket .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #8a6b1f; }
+  .ticket .artist { font-family: var(--serif); font-size: clamp(52px, 15vw, 76px); line-height: .9; margin-top: 10px; }
+  .ticket .tour { font-size: 13px; color: #5d566b; margin-top: 8px; }
+  .ticket .perf { height: 0; border-top: 2px dashed rgba(11,10,20,.2); margin: 0 18px; position: relative; }
+  .ticket .perf::before, .ticket .perf::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: #120e20; }
+  .ticket .perf::before { left: -30px; } .ticket .perf::after { right: -30px; }
+  .ticket .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; padding: 22px 24px 26px; }
+  .ticket dt { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8b8496; }
+  .ticket dd { font-size: 16px; font-weight: 600; margin-top: 4px; line-height: 1.25; }
+  .countdown { display: flex; gap: 10px; margin-top: 30px; }
+  .countdown div { flex: 1; text-align: center; background: rgba(246,239,227,.06); border: 1px solid rgba(246,239,227,.14); border-radius: 14px; padding: 14px 4px 12px; }
+  .countdown strong { display: block; font-family: var(--serif); font-size: 38px; font-weight: 400; line-height: 1; }
+  .countdown span { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
+  .note { font-size: 15px; line-height: 1.55; color: var(--dim); margin-top: 26px; }
+  .note strong { color: var(--paper); font-weight: 600; }
+  .sign { font-family: var(--serif); font-style: italic; font-size: 30px; margin-top: 28px; padding-bottom: 20px; }
+  #reveal .btn { margin-top: 26px; }
+
+  canvas#confetti { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<canvas id="confetti"></canvas>
+
+<!-- 1. intro -->
+<section class="screen on" id="intro">
+  <div class="kicker">Christmas 2026</div>
+  <h1>Kat,<br>you've got a <em>present</em> to find.</h1>
+  <p class="lede">Watch the clues, then guess what it is. You get three tries.</p>
+  <button class="btn" id="startBtn">Show me the clues</button>
+</section>
+
+<!-- 2. story -->
+<section class="screen" id="story">
+  <div class="bars" id="bars"></div>
+  <div class="slides" id="slides">
+    <div class="slide" data-dur="7000">
+      <div class="num">1</div>
+      <p class="clue">Born in Córdoba, Argentina. Learned his craft in freestyle battles in the city's plazas.</p>
+    </div>
+    <div class="slide" data-dur="7000">
+      <div class="num">2</div>
+      <p class="clue">In 2018, a song about Adam and Eve made him one of the biggest voices in Latin music.</p>
+    </div>
+    <div class="slide" data-dur="7500">
+      <div class="num">3</div>
+      <p class="clue">Silenced for three years by a contract fight, he came back in 2022 with Bizarrap.</p>
+    </div>
+    <div class="slide" data-dur="5500">
+      <div class="kicker">Save the date</div>
+      <p class="big">Thursday<br><em>25 March</em><br>2027</p>
+    </div>
+    <div class="slide" data-dur="5000">
+      <div class="kicker">Where</div>
+      <p class="big">Right here<br>in <em>València</em>.</p>
+    </div>
+  </div>
+  <div class="tapzones"><div id="tapBack"></div><div id="tapNext"></div></div>
+  <div class="hint">Tap to skip</div>
+</section>
+
+<!-- 3. guess -->
+<section class="screen" id="guess">
+  <div class="kicker">Your turn</div>
+  <h1>So... what's your <em>present?</em></h1>
+  <form class="field" id="guessForm" autocomplete="off">
+    <input type="text" id="guessInput" placeholder="Type your guess" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+  </form>
+  <div class="tries" id="tries"><b></b><b></b><b></b></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="btn gold" id="guessBtn">Guess</button>
+  <button class="link" id="replayBtn">Watch the clues again</button>
+</section>
+
+<!-- 4. bridge -->
+<section class="screen" id="bridge">
+  <div class="kicker" id="bridgeKicker"></div>
+  <h1 id="bridgeTitle"></h1>
+  <p class="lede" id="bridgeLede"></p>
+  <button class="btn gold" id="openBtn">Open your present</button>
+</section>
+
+<!-- 5. reveal -->
+<section class="screen" id="reveal">
+  <div class="kicker">Merry Christmas, Kat</div>
+  <div class="ticket">
+    <div class="top">
+      <div class="eyebrow">Admit two</div>
+      <div class="artist">Paulo Londra</div>
+      <div class="tour">2027 Tour, Valencia</div>
+    </div>
+    <div class="perf"></div>
+    <dl class="grid">
+      <div><dt>Date</dt><dd>Thursday<br>25 March 2027</dd></div>
+      <div><dt>Doors</dt><dd>19:00</dd></div>
+      <div><dt>Venue</dt><dd>Roig Arena<br>València</dd></div>
+      <div><dt>Tickets</dt><dd>2x Pista<br>(standing)</dd></div>
+    </dl>
+  </div>
+  <div class="countdown" id="countdown">
+    <div><strong id="cdD">0</strong><span>Days</span></div>
+    <div><strong id="cdH">0</strong><span>Hours</span></div>
+    <div><strong id="cdM">0</strong><span>Mins</span></div>
+  </div>
+  <a class="btn" href="katsxmas.ics" id="calBtn">Add to Calendar</a>
+  <p class="note">Your real tickets land in your <strong>Apple Wallet on 22 March</strong>, when they're released.</p>
+  <p class="sign">Liam x</p>
+</section>
+
+<script>
+(() => {
+  // stars
+  const sky = document.getElementById('sky');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('i');
+    s.className = 'star';
+    const size = Math.random() < .85 ? 1.5 : 2.5;
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*75}%;--d:${3+Math.random()*4}s;--delay:${-Math.random()*6}s`;
+    sky.appendChild(s);
+  }
+
+  const show = id => {
+    document.querySelectorAll('.screen').forEach(el => el.classList.toggle('on', el.id === id));
+  };
+
+  // story player
+  const slides = [...document.querySelectorAll('.slide')];
+  const bars = document.getElementById('bars');
+  slides.forEach(() => { const b = document.createElement('div'); b.className = 'bar'; b.innerHTML = '<i></i>'; bars.appendChild(b); });
+  const fills = [...bars.querySelectorAll('i')];
+
+  // split clue text into words for a word-by-word reveal
+  slides.forEach(sl => {
+    const p = sl.querySelector('p.clue');
+    if (!p) return;
+    p.innerHTML = p.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+  });
+
+  let idx = 0, start = 0, raf = 0, wordTimers = [];
+  const playSlide = i => {
+    idx = i;
+    cancelAnimationFrame(raf);
+    wordTimers.forEach(clearTimeout); wordTimers = [];
+    slides.forEach((s, j) => s.classList.toggle('on', j === i));
+    fills.forEach((f, j) => f.style.width = j < i ? '100%' : '0');
+    const words = [...slides[i].querySelectorAll('p.clue span')];
+    words.forEach(w => w.classList.remove('in'));
+    words.forEach((w, k) => wordTimers.push(setTimeout(() => w.classList.add('in'), 300 + k * 140)));
+    const dur = +slides[i].dataset.dur;
+    start = performance.now();
+    const tick = now => {
+      const p = Math.min(1, (now - start) / dur);
+      fills[i].style.width = (p * 100) + '%';
+      if (p < 1) raf = requestAnimationFrame(tick); else next();
+    };
+    raf = requestAnimationFrame(tick);
+  };
+  const next = () => { if (idx < slides.length - 1) playSlide(idx + 1); else { cancelAnimationFrame(raf); toGuess(); } };
+  const back = () => playSlide(Math.max(0, idx - 1));
+  document.getElementById('tapNext').addEventListener('click', next);
+  document.getElementById('tapBack').addEventListener('click', back);
+
+  const startStory = () => { show('story'); playSlide(0); };
+  document.getElementById('startBtn').addEventListener('click', startStory);
+  document.getElementById('replayBtn').addEventListener('click', startStory);
+
+  // guessing
+  let triesLeft = 3, done = false;
+  const input = document.getElementById('guessInput');
+  const feedback = document.getElementById('feedback');
+  const dots = [...document.querySelectorAll('#tries b')];
+  const toGuess = () => { show('guess'); if (!done) setTimeout(() => input.focus(), 700); };
+
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').trim();
+  const lev = (a, b) => {
+    const m = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) m[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      m[i][j] = Math.min(m[i-1][j] + 1, m[i][j-1] + 1, m[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    return m[a.length][b.length];
+  };
+  const isRight = g => {
+    const t = norm(g).split(/\s+/).filter(Boolean);
+    if (norm(g).replace(/\s/g, '').includes('londra')) return true;
+    return t.some(w => (w.length >= 4 && lev(w, 'londra') <= 2) || (w.length >= 4 && lev(w, 'paulo') <= 1));
+  };
+  const isWarm = g => /\b(concert|concierto|gig|show|ticket|tickets|entrada|entradas|konzert|live)\b/.test(norm(g));
+
+  const submit = e => {
+    e && e.preventDefault();
+    if (done) return;
+    const g = input.value.trim();
+    if (!g) { input.focus(); return; }
+    if (isRight(g)) { done = true; finish(true); return; }
+    if (isWarm(g)) {
+      feedback.className = 'feedback warm';
+      feedback.textContent = "Warm. But whose? That one's free.";
+      input.value = ''; return;
+    }
+    triesLeft--;
+    dots[2 - triesLeft].classList.add('used');
+    input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+    input.value = '';
+    feedback.className = 'feedback';
+    if (triesLeft === 2) feedback.textContent = 'Not that. Two guesses left.';
+    else if (triesLeft === 1) feedback.textContent = 'Nope. Last guess, make it count.';
+    else { done = true; feedback.textContent = ''; finish(false); }
+  };
+  document.getElementById('guessForm').addEventListener('submit', submit);
+  document.getElementById('guessBtn').addEventListener('click', submit);
+
+  const finish = right => {
+    input.blur();
+    document.getElementById('bridgeKicker').textContent = right ? 'You got it' : 'Out of guesses';
+    document.getElementById('bridgeTitle').innerHTML = right ? 'Of <em>course</em> you did.' : "So close.<br>Here it is <em>anyway</em>.";
+    document.getElementById('bridgeLede').textContent = right ? 'Ready?' : 'Ready?';
+    setTimeout(() => { show('bridge'); if (right) confetti(); }, 350);
+  };
+  document.getElementById('openBtn').addEventListener('click', () => { show('reveal'); confetti(); });
+
+  // countdown to doors, 25 March 2027 19:00 CET
+  const target = new Date('2027-03-25T19:00:00+01:00').getTime();
+  const pad = n => String(n);
+  const cd = () => {
+    let ms = Math.max(0, target - Date.now());
+    const d = Math.floor(ms / 864e5); ms -= d * 864e5;
+    const h = Math.floor(ms / 36e5); ms -= h * 36e5;
+    const m = Math.floor(ms / 6e4);
+    document.getElementById('cdD').textContent = pad(d);
+    document.getElementById('cdH').textContent = pad(h);
+    document.getElementById('cdM').textContent = pad(m);
+  };
+  cd(); setInterval(cd, 15000);
+
+  // confetti
+  const cv = document.getElementById('confetti'), cx = cv.getContext('2d');
+  const confetti = () => {
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.scale(dpr, dpr);
+    const cols = ['#f2c14e', '#f6efe3', '#e86a5c', '#9fb8ff'];
+    const ps = Array.from({ length: 140 }, () => ({
+      x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .45,
+      vx: (Math.random() - .5) * 12, vy: -Math.random() * 13 - 4,
+      r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3,
+      w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, c: cols[Math.floor(Math.random() * cols.length)]
+    }));
+    const t0 = performance.now();
+    const step = now => {
+      cx.clearRect(0, 0, innerWidth, innerHeight);
+      ps.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w/2, -p.h/2, p.w, p.h); cx.restore(); });
+      if (now - t0 < 4000) requestAnimationFrame(step); else cx.clearRect(0, 0, innerWidth, innerHeight);
+    };
+    requestAnimationFrame(step);
+  };
+})();
+</script>
+</body>
+</html>
