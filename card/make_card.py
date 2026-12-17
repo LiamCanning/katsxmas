@@ -4,7 +4,7 @@ from qrcode.image.pil import PilImage
 
 URL = "https://liamcanning.github.io/katsxmas/"
 W, H = 1240, 1748  # A6 at 300 dpi
-PAPER, INK, GOLD = (246, 239, 227), (11, 10, 20), (184, 134, 32)
+PAPER, INK, GOLD = (255, 241, 243), (74, 19, 48), (226, 85, 127)
 SUP = "/System/Library/Fonts/Supplemental/"
 serif = lambda s: ImageFont.truetype(SUP + "Georgia.ttf", s)
 serif_i = lambda s: ImageFont.truetype(SUP + "Georgia Italic.ttf", s)
@@ -13,6 +13,12 @@ sans = lambda s: ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", s)
 img = Image.new("RGB", (W, H), PAPER)
 d = ImageDraw.Draw(img)
 d.rectangle([40, 40, W - 41, H - 41], outline=GOLD, width=4)
+d.rectangle([58, 58, W - 59, H - 59], outline=GOLD, width=1)
+import random; random.seed(7)
+for _ in range(60):
+    x, y, r = random.randint(80, W-80), random.randint(80, H-80), random.choice([3,4,5,6])
+    if 260 < x < 980 and 660 < y < 1380: continue
+    d.ellipse([x-r, y-r, x+r, y+r], fill=(248, 196, 212))
 
 def centre(y, text, font, fill, spacing=0):
     if spacing:
@@ -24,8 +30,8 @@ def centre(y, text, font, fill, spacing=0):
     else:
         d.text(((W - d.textlength(text, font=font)) / 2, y), text, font=font, fill=fill)
 
-centre(150, "CHRISTMAS 2026", sans(38), GOLD, spacing=8)
-centre(250, "Kat,", serif(150), INK)
+centre(150, "MERRY CHRISTMAS", sans(38), GOLD, spacing=8)
+centre(215, "Kat,", ImageFont.truetype(SUP + "SnellRoundhand.ttc", 230, index=2), GOLD)
 centre(430, "scan me", serif_i(150), INK)
 
 qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=10, border=0)
