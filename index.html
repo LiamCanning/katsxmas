@@ -100,27 +100,47 @@
   .shake { animation: shake .4s; }
   @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
 
+  /* ready preamble */
+  #intro > * { transition: opacity .35s ease, transform .35s ease; }
+  #intro.swapping > * { opacity: 0; transform: translateY(10px); }
+
   /* bridge */
   #bridge h1 { font-size: clamp(46px, 14vw, 80px); }
 
   /* reveal */
   #reveal { overflow-y: auto; justify-content: flex-start; -webkit-overflow-scrolling: touch; }
-  .ticket { margin-top: 34px; background: var(--paper); box-shadow: 0 18px 50px rgba(0,0,0,.35); color: var(--ink); border-radius: 22px; position: relative;
-    transform: translateY(40px) rotate(-2deg); opacity: 0; transition: transform 1s cubic-bezier(.2,.8,.2,1) .3s, opacity .8s ease .3s; }
+  .ticket-wrap { perspective: 900px; margin-top: 34px; }
+  .ticket { position: relative; border-radius: 22px; color: var(--paper);
+    background: radial-gradient(130% 70% at 0% 0%, #8c2656 0%, #4b0f2f 50%, #22051a 100%);
+    box-shadow: 0 30px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(243,201,139,.35), 0 0 40px rgba(248,180,201,.18);
+    transform: translateY(40px) rotate(-2deg); opacity: 0; transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(.2,.8,.2,1) .3s, opacity .8s ease .3s; }
   #reveal.on .ticket { transform: none; opacity: 1; }
-  .ticket .top { padding: 26px 24px 22px; }
-  .ticket .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #c2416f; }
-  .ticket .ribbon { position: absolute; top: 0; bottom: 0; right: 46px; width: 22px; background: linear-gradient(90deg, #e2557f, #f27a9c 50%, #e2557f); }
-  .ticket .bow { position: absolute; top: -40px; right: 2px; width: 110px; z-index: 2; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
-  .ticket .top, .ticket .grid { position: relative; z-index: 1; padding-right: 84px !important; }
-  .ticket .artist { font-family: var(--serif); font-size: clamp(52px, 15vw, 76px); line-height: .9; margin-top: 10px; }
-  .ticket .tour { font-size: 13px; color: #7a5566; margin-top: 8px; }
-  .ticket .perf { height: 0; border-top: 2px dashed rgba(11,10,20,.2); margin: 0 18px; position: relative; }
-  .ticket .perf::before, .ticket .perf::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: #4a1330; }
-  .ticket .perf::before { left: -30px; } .ticket .perf::after { right: -30px; }
-  .ticket .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; padding: 22px 24px 26px; }
-  .ticket dt { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #b07a8f; }
-  .ticket dd { font-size: 16px; font-weight: 600; margin-top: 4px; line-height: 1.25; }
+  #reveal.revealed .ticket { transition: transform .25s ease-out; }
+  .ticket::before { content: ""; position: absolute; inset: 9px; border-radius: 15px; border: 1px solid rgba(243,201,139,.4); pointer-events: none; }
+  .ticket .sheen { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; pointer-events: none; z-index: 2; mix-blend-mode: screen; }
+  .ticket .sheen::after { content: ""; position: absolute; top: -20%; bottom: -20%; width: 60%; left: var(--sx, -70%);
+    background: linear-gradient(105deg, transparent 20%, rgba(255,200,220,.14) 38%, rgba(255,240,200,.3) 48%, rgba(170,230,255,.14) 58%, transparent 75%); }
+  #reveal.revealed .ticket .sheen::after { animation: sheen 5s ease-in-out 1s infinite; }
+  @keyframes sheen { 0% { left: -70%; } 45%, 100% { left: 120%; } }
+  .ticket .top { padding: 30px 26px 24px; position: relative; z-index: 1; }
+  .ticket .eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--pink); }
+  .ticket .artist { font-family: var(--serif); font-size: clamp(64px, 20vw, 92px); line-height: .86; margin-top: 14px; letter-spacing: -.01em;
+    background: linear-gradient(100deg, #fbe6bb 0%, #e0ab66 35%, #fff4dc 52%, #d39a55 72%, #f7dca8 100%); background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 10px rgba(243,201,139,.25)); }
+  #reveal.revealed .ticket .artist { animation: goldshift 6s ease-in-out infinite alternate; }
+  @keyframes goldshift { to { background-position: 100% 0; } }
+  .ticket .tour { font-size: 13px; color: rgba(255,244,242,.7); margin-top: 12px; letter-spacing: .02em; }
+  .ticket .perf { height: 0; border-top: 2px dashed rgba(243,201,139,.35); margin: 0 20px; position: relative; z-index: 1; }
+  .ticket .perf::before, .ticket .perf::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: #3e0f28; box-shadow: inset 0 0 0 1px rgba(243,201,139,.35); }
+  .ticket .perf::before { left: -32px; } .ticket .perf::after { right: -32px; }
+  .ticket .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; padding: 22px 26px 24px; position: relative; z-index: 1; }
+  .ticket dt { font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); opacity: .85; }
+  .ticket dd { font-size: 16px; font-weight: 600; margin-top: 5px; line-height: 1.25; }
+  .ticket .stub { padding: 20px 26px 24px; position: relative; z-index: 1; }
+  .ticket .barcode { height: 46px; display: flex; gap: 0; align-items: stretch; opacity: .9; }
+  .ticket .barcode i { display: block; background: #f3dcb0; }
+  .ticket .serial { display: flex; justify-content: space-between; margin-top: 10px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,244,242,.55); }
   .countdown { display: flex; gap: 10px; margin-top: 30px; }
   .countdown div { flex: 1; text-align: center; background: rgba(248,180,201,.1); border: 1px solid rgba(248,180,201,.3); border-radius: 14px; padding: 14px 4px 12px; }
   .countdown strong { display: block; font-family: var(--serif); font-size: 38px; font-weight: 400; line-height: 1; }
@@ -149,7 +169,7 @@
 
   /* scratch foil */
   #foil { position: absolute; top: 0; left: 0; z-index: 3; border-radius: 22px; touch-action: none; cursor: grab; transition: opacity .7s ease; }
-  .ticket .bow { z-index: 4; }
+  .ticket .bow { position: absolute; top: -44px; right: -10px; width: 120px; z-index: 4; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); transform: rotate(12deg); }
   .scratch-hint { color: var(--gold); font-size: 15px; margin-top: 2px; transition: opacity .5s; }
   #reveal.revealed .scratch-hint { opacity: 0; }
   .after { opacity: 0; transform: translateY(12px); transition: opacity .8s ease, transform .8s ease; pointer-events: none; }
@@ -166,10 +186,10 @@
 
 <!-- 1. intro -->
 <section class="screen on" id="intro">
-  <div class="kicker">Merry Christmas</div>
-  <h1><span class="script">Kat,</span><br>you've got a <em>present</em> to find.</h1>
-  <p class="lede">Watch the clues, then guess what it is. You get three tries.</p>
-  <button class="btn" id="startBtn">Show me the clues</button>
+  <div class="kicker" id="rdyK">Merry Christmas</div>
+  <h1 id="rdyQ"><span class="script">Kat,</span><br>are you <em>ready?</em></h1>
+  <p class="lede" id="rdyL">Three clues. Three guesses. One present.</p>
+  <button class="btn" id="startBtn">Ready</button>
 </section>
 
 <!-- 2. story -->
@@ -211,6 +231,7 @@
   <div class="tries" id="tries"><b></b><b></b><b></b></div>
   <div class="feedback" id="feedback"></div>
   <button class="btn gold" id="guessBtn">Guess</button>
+  <button class="link" id="lockBtn" style="display:none">That's my final answer</button>
   <button class="link" id="replayBtn">Watch the clues again</button>
 </section>
 
@@ -235,9 +256,9 @@
 <section class="screen" id="reveal">
   <div class="kicker">Merry Christmas, my love</div>
   <p class="scratch-hint">Scratch the gold to see your present</p>
-  <div class="ticket">
+  <div class="ticket-wrap"><div class="ticket">
     <canvas id="foil"></canvas>
-    <div class="ribbon"></div>
+    <div class="sheen"></div>
     <svg class="bow" viewBox="0 0 120 90" aria-hidden="true">
       <path d="M58 40 C40 10 6 8 10 30 C13 48 40 48 58 42Z" fill="#f27a9c"/>
       <path d="M62 40 C80 10 114 8 110 30 C107 48 80 48 62 42Z" fill="#f27a9c"/>
@@ -248,9 +269,9 @@
       <rect x="51" y="33" width="18" height="16" rx="6" fill="#e2557f"/>
     </svg>
     <div class="top">
-      <div class="eyebrow">Admit two</div>
-      <div class="artist">Paulo Londra</div>
-      <div class="tour">2027 Tour, Valencia</div>
+      <div class="eyebrow">Christmas 2026 &middot; Admit two</div>
+      <div class="artist">Paulo<br>Londra</div>
+      <div class="tour">Live in València &middot; 2027 Tour</div>
     </div>
     <div class="perf"></div>
     <dl class="grid">
@@ -259,7 +280,12 @@
       <div><dt>Venue</dt><dd>Roig Arena<br>València</dd></div>
       <div><dt>Tickets</dt><dd>2x Pista<br>(standing)</dd></div>
     </dl>
-  </div>
+    <div class="perf"></div>
+    <div class="stub">
+      <div class="barcode" id="barcode"></div>
+      <div class="serial"><span>For Kat, from Liam</span><span>No. 25&middot;03&middot;27</span></div>
+    </div>
+  </div></div>
   <div class="after song">
     <div class="kicker" style="margin: 30px 0 12px">Press play</div>
     <iframe id="spotify" title="Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
@@ -335,7 +361,26 @@
   document.getElementById('tapBack').addEventListener('click', back);
 
   const startStory = () => { show('story'); playSlide(0); };
-  document.getElementById('startBtn').addEventListener('click', startStory);
+  const READY = [
+    { k: '¿Segura?', q: '<span class="script">Kat,</span><br>¿estás <em>lista?</em>', l: '¿De verdad de verdad?', b: 'Sí' },
+    { k: 'Ganz sicher?', q: '<span class="script">Kat,</span><br>bist du <em>bereit?</em>', l: 'Wirklich, wirklich?', b: 'Ja' }
+  ];
+  let rdy = 0;
+  const intro = document.getElementById('intro');
+  document.getElementById('startBtn').addEventListener('click', () => {
+    if (intro.classList.contains('swapping')) return;
+    if (rdy >= READY.length) { startStory(); return; }
+    const r = READY[rdy++];
+    try { jingle(0, 4); } catch (e) {}
+    intro.classList.add('swapping');
+    setTimeout(() => {
+      document.getElementById('rdyK').textContent = r.k;
+      document.getElementById('rdyQ').innerHTML = r.q;
+      document.getElementById('rdyL').textContent = r.l;
+      document.getElementById('startBtn').textContent = r.b;
+      intro.classList.remove('swapping');
+    }, 380);
+  });
   document.getElementById('replayBtn').addEventListener('click', startStory);
 
   // guessing
@@ -365,28 +410,30 @@
     if (done) return;
     const g = input.value.trim();
     if (!g) { input.focus(); return; }
-    if (isRight(g)) { done = true; sparkle(); finish(true); return; }
-    if (isWarm(g)) {
+    if (!isRight(g) && isWarm(g)) {
       feedback.className = 'feedback warm';
       feedback.textContent = "Warm. But whose? That one's free."; bell(1568, 0, .9, .12);
       input.value = ''; return;
     }
-    triesLeft--; plink();
+    // no right or wrong: every guess is just noted
+    triesLeft--; bell(1318.5, 0, .8, .1);
     dots[2 - triesLeft].classList.add('used');
-    input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
     input.value = '';
     feedback.className = 'feedback';
-    if (triesLeft === 2) feedback.textContent = 'Not that. Two guesses left.';
-    else if (triesLeft === 1) feedback.textContent = 'Nope. Last guess, make it count.';
+    lockBtn.style.display = '';
+    if (triesLeft === 2) feedback.textContent = 'Hmm, interesting... Two guesses left.';
+    else if (triesLeft === 1) feedback.textContent = 'Noted. One more.';
     else { done = true; feedback.textContent = ''; finish(false); }
   };
+  const lockBtn = document.getElementById('lockBtn');
+  lockBtn.addEventListener('click', () => { if (!done) { done = true; finish(false); } });
   document.getElementById('guessForm').addEventListener('submit', submit);
   document.getElementById('guessBtn').addEventListener('click', submit);
 
   const finish = right => {
     input.blur();
-    document.getElementById('bridgeKicker').textContent = right ? 'You got it' : 'Out of guesses';
-    document.getElementById('bridgeTitle').innerHTML = right ? 'Of <em>course</em> you did.' : "So close.<br>Here it is <em>anyway</em>.";
+    document.getElementById('bridgeKicker').textContent = 'Answer locked in';
+    document.getElementById('bridgeTitle').innerHTML = 'Only one way<br>to <em>find out</em>.';
     setTimeout(() => { show('bridge'); if (right) confetti(); }, 350);
   };
   const gift = document.getElementById('gift');
@@ -427,15 +474,57 @@
   foil.addEventListener('pointerup', () => { scratching = false; last = null; });
   foil.addEventListener('pointercancel', () => { scratching = false; last = null; });
   foil.addEventListener('pointermove', e => { if (scratching && !done2) scratchAt(pos(e)); });
+  const hintEl = document.querySelector('.scratch-hint');
+  const HINTS = [[.12, 'Keep going...'], [.26, 'Almost there...'], [.4, 'Nearly...']];
   function scratchAt(p) {
     fctx.beginPath(); fctx.moveTo(...(last || p)); fctx.lineTo(...p); fctx.stroke(); last = p;
-    if (++moves % 6 === 0) { if (moves % 18 === 0) jingle(0, 2); if (cleared() > .5) revealAll(); }
+    if (++moves % 6 === 0) {
+      const c = cleared(); drumroll(c);
+      const h = HINTS.filter(([t]) => c >= t).pop(); if (h && hintEl.textContent !== h[1]) hintEl.textContent = h[1];
+      if (c > .5) revealAll();
+    }
   }
+  // drum roll that builds as the foil comes away
+  let roll = null;
+  function drumroll(c) {
+    const a = audio();
+    if (!roll) {
+      const len = a.sampleRate * 2, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (let j = 0; j < len; j++) d[j] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(), bp = a.createBiquadFilter(), am = a.createGain(), lfo = a.createOscillator(), depth = a.createGain(), g = a.createGain();
+      src.buffer = buf; src.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = .8;
+      lfo.frequency.value = 16; depth.gain.value = .5; am.gain.value = .5; lfo.connect(depth).connect(am.gain);
+      g.gain.value = 0; src.connect(bp).connect(am).connect(g).connect(a.destination); src.start(); lfo.start();
+      roll = { src, lfo, g };
+    }
+    const t = a.currentTime; roll.g.gain.cancelScheduledValues(t); roll.g.gain.linearRampToValueAtTime(.06 + c * .5, t + .15);
+    roll.lfo.frequency.linearRampToValueAtTime(16 + c * 14, t + .15);
+  }
+  function crash() {
+    const a = audio(), t = a.currentTime;
+    if (roll) { roll.g.gain.cancelScheduledValues(t); roll.g.gain.setValueAtTime(roll.g.gain.value, t); roll.g.gain.linearRampToValueAtTime(0, t + .08); roll.src.stop(t + .1); roll.lfo.stop(t + .1); roll = null; }
+    const len = a.sampleRate * 2.5, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let j = 0; j < len; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 4);
+    const src = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 4000; g.gain.value = .35;
+    src.connect(hp).connect(g).connect(a.destination); src.start(t);
+  }
+  // barcode
+  (() => { const bc = document.getElementById('barcode'); let w = 0;
+    while (w < 100) { const bar = 1 + Math.floor(Math.random() * 3), gap = 1 + Math.floor(Math.random() * 3);
+      const i = document.createElement('i'); i.style.width = bar * .6 + '%'; i.style.marginRight = gap * .6 + '%'; bc.appendChild(i); w += (bar + gap) * .6; } })();
+  // tilt the ticket under her finger once it's revealed
+  const tk = document.querySelector('.ticket');
+  const tilt = (x, y) => { if (!document.getElementById('reveal').classList.contains('revealed')) return;
+    const r = tk.getBoundingClientRect(), px = (x - r.left) / r.width - .5, py = (y - r.top) / r.height - .5;
+    tk.style.transform = `rotateY(${px * 14}deg) rotateX(${-py * 10}deg)`; };
+  tk.addEventListener('pointermove', e => tilt(e.clientX, e.clientY));
+  tk.addEventListener('pointerleave', () => { tk.style.transform = ''; });
   function revealAll() {
     done2 = true; foil.style.opacity = 0; setTimeout(() => foil.remove(), 800);
     document.getElementById('reveal').classList.add('revealed');
     document.getElementById('spotify').src = 'https://open.spotify.com/embed/track/132ALUzVLmqYB4UsBj5qD6?utm_source=generator&theme=0';
-    sparkle(); confetti(); playMusic('song', false, 1.5);
+    crash(); sparkle(); confetti(); playMusic('song', false, 1.5);
   }
 
   // sounds (synthesised, no files)
