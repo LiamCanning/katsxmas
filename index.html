@@ -435,7 +435,7 @@
     done2 = true; foil.style.opacity = 0; setTimeout(() => foil.remove(), 800);
     document.getElementById('reveal').classList.add('revealed');
     document.getElementById('spotify').src = 'https://open.spotify.com/embed/track/132ALUzVLmqYB4UsBj5qD6?utm_source=generator&theme=0';
-    sparkle(); confetti();
+    sparkle(); confetti(); playMusic('song', false, 1.5);
   }
 
   // sounds (synthesised, no files)
@@ -462,8 +462,37 @@
       src.connect(bp).connect(g).connect(a.destination); src.start(t);
     }
   }
+  // music: Apple's official 30-second previews, streamed (not hosted here)
+  const TRACKS = {
+    xmas: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f3/d0/ba/f3d0ba5b-10d3-5c9c-1d08-c995412e0ff8/mzaf_9340026112499486674.plus.aac.p.m4a',
+    song: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4e/6e/de/4e6ede1b-e2de-c397-6d14-15c39c917937/mzaf_14684588910815214268.plus.aac.p.m4a'
+  };
+  const bufs = {}, playing = {};
+  const raw = Object.fromEntries(Object.entries(TRACKS).map(([k, u]) => [k, fetch(u).then(r => r.arrayBuffer()).catch(() => null)]));
+  async function getBuf(k) {
+    if (!bufs[k]) { const ab = await raw[k]; if (!ab) return null; bufs[k] = await new Promise((ok, no) => audio().decodeAudioData(ab.slice(0), ok, no)).catch(() => null); }
+    return bufs[k];
+  }
+  function stopMusic(k, fade = 1.5) {
+    const p = playing[k]; if (!p) return; delete playing[k];
+    const t = audio().currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t);
+    p.g.gain.linearRampToValueAtTime(0, t + fade); p.src.stop(t + fade + .05);
+  }
+  async function playMusic(k, loop, fadeIn = 2, vol = .8) {
+    const a = audio(); Object.keys(playing).forEach(o => o !== k && stopMusic(o));
+    if (playing[k]) return;
+    const b = await getBuf(k); if (!b || playing[k]) return;
+    const src = a.createBufferSource(), g = a.createGain();
+    src.buffer = b; src.loop = loop; g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(vol, a.currentTime + fadeIn);
+    src.connect(g).connect(a.destination); src.start(); playing[k] = { src, g };
+    if (!loop) src.onended = () => { if (playing[k] && playing[k].src === src) delete playing[k]; };
+  }
+  document.getElementById('startBtn').addEventListener('click', () => playMusic('xmas', true));
+  // if she presses play on the Spotify player, step aside
+  window.addEventListener('blur', () => { if (document.activeElement && document.activeElement.id === 'spotify') stopMusic('song', .8); });
+
   const NOTE = [1318.5, 1568, 1760, 2093, 1568];
-  const clueSound = i => { jingle(0, 5); bell(NOTE[i % NOTE.length], .05); };
+  const clueSound = i => jingle(0, 4);
   const plink = () => { bell(659.3, 0, .5, .15); bell(523.3, .14, .8, .15); };
   function sparkle() { [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, i * .09, 1.6, .13)); jingle(0, 10); jingle(.45, 8); }
 
