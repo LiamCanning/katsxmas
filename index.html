@@ -130,6 +130,33 @@
   .sign { font-family: var(--script); color: var(--pink); font-size: 46px; margin-top: 28px; padding-bottom: 20px; }
   #reveal .btn { margin-top: 26px; }
 
+  /* gift box */
+  .gift { position: relative; width: 200px; height: 210px; margin: 40px auto 0; cursor: pointer; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+  .gift .box { position: absolute; bottom: 0; left: 18px; width: 164px; height: 124px; border-radius: 10px;
+    background: linear-gradient(160deg, #f58aa8, #d94a76); box-shadow: 0 20px 40px rgba(0,0,0,.35); transition: transform .6s ease .35s, opacity .6s ease .35s; }
+  .gift .lid { position: absolute; top: 52px; left: 6px; width: 188px; height: 42px; border-radius: 9px; z-index: 2;
+    background: linear-gradient(160deg, #fbb0c4, #ea6990); box-shadow: 0 6px 14px rgba(0,0,0,.25); transition: transform .9s cubic-bezier(.3,1.3,.5,1), opacity .9s ease; }
+  .gift .box::before, .gift .lid::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 26px; transform: translateX(-50%); background: linear-gradient(90deg, #e0ab66, #f7dca8 50%, #e0ab66); }
+  .gift .lid svg { position: absolute; width: 120px; left: 50%; top: -50px; transform: translateX(-50%); filter: drop-shadow(0 3px 4px rgba(0,0,0,.2)); }
+  .gift.shake { animation: giftshake .7s ease; }
+  @keyframes giftshake { 15% { transform: rotate(-9deg); } 30% { transform: rotate(8deg); } 45% { transform: rotate(-7deg); } 60% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
+  .gift.open { animation: none; }
+  .gift.open .lid { transform: translate(40px, -260px) rotate(35deg); opacity: 0; }
+  .gift.open .box { transform: scale(.85) translateY(30px); opacity: 0; }
+  .tap-hint { text-align: center; margin-top: 26px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  /* scratch foil */
+  #foil { position: absolute; top: 0; left: 0; z-index: 3; border-radius: 22px; touch-action: none; cursor: grab; transition: opacity .7s ease; }
+  .ticket .bow { z-index: 4; }
+  .scratch-hint { color: var(--gold); font-size: 15px; margin-top: 2px; transition: opacity .5s; }
+  #reveal.revealed .scratch-hint { opacity: 0; }
+  .after { opacity: 0; transform: translateY(12px); transition: opacity .8s ease, transform .8s ease; pointer-events: none; }
+  #reveal.revealed .after { opacity: 1; transform: none; pointer-events: auto; }
+  #reveal.revealed .after:nth-of-type(n) { transition-delay: .2s; }
+  .song iframe { display: block; width: 100%; height: 152px; border: 0; border-radius: 14px; }
+
   canvas#confetti { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
 </style>
 </head>
@@ -191,14 +218,25 @@
 <section class="screen" id="bridge">
   <div class="kicker" id="bridgeKicker"></div>
   <h1 id="bridgeTitle"></h1>
-  <p class="lede" id="bridgeLede"></p>
-  <button class="btn gold" id="openBtn">Open your present</button>
+  <div class="gift" id="gift" role="button" aria-label="Open your present">
+    <div class="lid"><svg viewBox="0 0 120 90" aria-hidden="true">
+      <path d="M58 40 C40 10 6 8 10 30 C13 48 40 48 58 42Z" fill="#f3c98b"/>
+      <path d="M62 40 C80 10 114 8 110 30 C107 48 80 48 62 42Z" fill="#f3c98b"/>
+      <path d="M58 40 C46 26 24 22 20 30 C30 30 44 36 58 42Z" fill="#c9924f" opacity=".55"/>
+      <path d="M62 40 C74 26 96 22 100 30 C90 30 76 36 62 42Z" fill="#c9924f" opacity=".55"/>
+      <rect x="51" y="33" width="18" height="16" rx="6" fill="#e0ab66"/>
+    </svg></div>
+    <div class="box"></div>
+  </div>
+  <p class="tap-hint" id="tapHint">Tap to open</p>
 </section>
 
 <!-- 5. reveal -->
 <section class="screen" id="reveal">
   <div class="kicker">Merry Christmas, my love</div>
+  <p class="scratch-hint">Scratch the gold to see your present</p>
   <div class="ticket">
+    <canvas id="foil"></canvas>
     <div class="ribbon"></div>
     <svg class="bow" viewBox="0 0 120 90" aria-hidden="true">
       <path d="M58 40 C40 10 6 8 10 30 C13 48 40 48 58 42Z" fill="#f27a9c"/>
@@ -222,14 +260,18 @@
       <div><dt>Tickets</dt><dd>2x Pista<br>(standing)</dd></div>
     </dl>
   </div>
-  <div class="countdown" id="countdown">
+  <div class="after song">
+    <div class="kicker" style="margin: 30px 0 12px">Press play</div>
+    <iframe id="spotify" title="Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+  </div>
+  <div class="countdown after" id="countdown">
     <div><strong id="cdD">0</strong><span>Days</span></div>
     <div><strong id="cdH">0</strong><span>Hours</span></div>
     <div><strong id="cdM">0</strong><span>Mins</span></div>
   </div>
-  <a class="btn" href="katsxmas.ics" id="calBtn">Add to Calendar</a>
-  <p class="note">Your real tickets land in your <strong>Apple Wallet on 22 March</strong>, when they're released.</p>
-  <p class="sign">Liam x</p>
+  <a class="btn after" href="katsxmas.ics" id="calBtn">Add to Calendar</a>
+  <p class="note after">Your real tickets land in your <strong>Apple Wallet on 22 March</strong>, when they're released.</p>
+  <p class="sign after">Liam x</p>
 </section>
 
 <script>
@@ -273,6 +315,7 @@
     cancelAnimationFrame(raf);
     wordTimers.forEach(clearTimeout); wordTimers = [];
     slides.forEach((s, j) => s.classList.toggle('on', j === i));
+    try { clueSound(i); } catch (e) {}
     fills.forEach((f, j) => f.style.width = j < i ? '100%' : '0');
     const words = [...slides[i].querySelectorAll('p.clue span')];
     words.forEach(w => w.classList.remove('in'));
@@ -322,13 +365,13 @@
     if (done) return;
     const g = input.value.trim();
     if (!g) { input.focus(); return; }
-    if (isRight(g)) { done = true; finish(true); return; }
+    if (isRight(g)) { done = true; sparkle(); finish(true); return; }
     if (isWarm(g)) {
       feedback.className = 'feedback warm';
-      feedback.textContent = "Warm. But whose? That one's free.";
+      feedback.textContent = "Warm. But whose? That one's free."; bell(1568, 0, .9, .12);
       input.value = ''; return;
     }
-    triesLeft--;
+    triesLeft--; plink();
     dots[2 - triesLeft].classList.add('used');
     input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
     input.value = '';
@@ -344,10 +387,85 @@
     input.blur();
     document.getElementById('bridgeKicker').textContent = right ? 'You got it' : 'Out of guesses';
     document.getElementById('bridgeTitle').innerHTML = right ? 'Of <em>course</em> you did.' : "So close.<br>Here it is <em>anyway</em>.";
-    document.getElementById('bridgeLede').textContent = right ? 'Ready?' : 'Ready?';
     setTimeout(() => { show('bridge'); if (right) confetti(); }, 350);
   };
-  document.getElementById('openBtn').addEventListener('click', () => { show('reveal'); confetti(); });
+  const gift = document.getElementById('gift');
+  let giftTaps = 0;
+  gift.addEventListener('click', () => {
+    if (gift.classList.contains('open')) return;
+    giftTaps++;
+    if (giftTaps < 2) { gift.classList.remove('shake'); void gift.offsetWidth; gift.classList.add('shake'); jingle(0, 12);
+      document.getElementById('tapHint').textContent = 'Once more'; return; }
+    gift.classList.add('open'); sparkle(); confetti();
+    setTimeout(() => { show('reveal'); requestAnimationFrame(initFoil); }, 1100);
+  });
+
+  // scratch-off foil
+  const foil = document.getElementById('foil');
+  let fctx, fw, fh, scratching = false, done2 = false, moves = 0, last = null;
+  function initFoil() {
+    const t = document.querySelector('.ticket'), dpr = window.devicePixelRatio || 1;
+    fw = t.offsetWidth; fh = t.offsetHeight;
+    foil.width = fw * dpr; foil.height = fh * dpr; foil.style.width = fw + 'px'; foil.style.height = fh + 'px';
+    fctx = foil.getContext('2d'); fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = fctx.createLinearGradient(0, 0, fw, fh);
+    [[0, '#e3b673'], [.3, '#fbe6bb'], [.5, '#d6a35c'], [.75, '#f7dba3'], [1, '#c48c44']].forEach(([o, c]) => g.addColorStop(o, c));
+    fctx.fillStyle = g; fctx.fillRect(0, 0, fw, fh);
+    for (let i = 0; i < 700; i++) { fctx.fillStyle = `rgba(255,255,255,${Math.random() * .55})`; fctx.fillRect(Math.random() * fw, Math.random() * fh, 1.6, 1.6); }
+    fctx.textAlign = 'center'; fctx.fillStyle = 'rgba(110,55,25,.75)';
+    fctx.font = '64px "Great Vibes", cursive'; fctx.fillText('for you', fw / 2, fh / 2 - 4);
+    fctx.font = '600 12px Inter, sans-serif'; fctx.fillText('S C R A T C H   M E', fw / 2, fh / 2 + 36);
+    fctx.globalCompositeOperation = 'destination-out'; fctx.lineCap = 'round'; fctx.lineJoin = 'round'; fctx.lineWidth = 46;
+  }
+  const pos = e => { const r = foil.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const cleared = () => {
+    const d = fctx.getImageData(0, 0, foil.width, foil.height).data; let n = 0, tot = 0;
+    for (let i = 3; i < d.length; i += 64) { tot++; if (d[i] === 0) n++; }
+    return n / tot;
+  };
+  foil.addEventListener('pointerdown', e => { if (done2) return; scratching = true; last = pos(e); foil.setPointerCapture(e.pointerId); scratchAt(last); });
+  foil.addEventListener('pointerup', () => { scratching = false; last = null; });
+  foil.addEventListener('pointercancel', () => { scratching = false; last = null; });
+  foil.addEventListener('pointermove', e => { if (scratching && !done2) scratchAt(pos(e)); });
+  function scratchAt(p) {
+    fctx.beginPath(); fctx.moveTo(...(last || p)); fctx.lineTo(...p); fctx.stroke(); last = p;
+    if (++moves % 6 === 0) { if (moves % 18 === 0) jingle(0, 2); if (cleared() > .5) revealAll(); }
+  }
+  function revealAll() {
+    done2 = true; foil.style.opacity = 0; setTimeout(() => foil.remove(), 800);
+    document.getElementById('reveal').classList.add('revealed');
+    document.getElementById('spotify').src = 'https://open.spotify.com/embed/track/132ALUzVLmqYB4UsBj5qD6?utm_source=generator&theme=0';
+    sparkle(); confetti();
+  }
+
+  // sounds (synthesised, no files)
+  let ac;
+  const audio = () => { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
+  const bell = (f, t0 = 0, dur = 1.4, vol = .16) => {
+    const a = audio(), t = a.currentTime + t0;
+    [1, 2.76, 5.4].forEach((m, i) => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = f * m;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol / (i * 2 + 1), t + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur / (i + 1));
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+    });
+  };
+  function jingle(t0 = 0, n = 7) {
+    const a = audio();
+    for (let i = 0; i < n; i++) {
+      const t = a.currentTime + t0 + i * .045 + Math.random() * .03, len = .09;
+      const buf = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate), d = buf.getChannelData(0);
+      for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3);
+      const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 5000 + Math.random() * 3500; bp.Q.value = 9; g.gain.value = .55;
+      src.connect(bp).connect(g).connect(a.destination); src.start(t);
+    }
+  }
+  const NOTE = [1318.5, 1568, 1760, 2093, 1568];
+  const clueSound = i => { jingle(0, 5); bell(NOTE[i % NOTE.length], .05); };
+  const plink = () => { bell(659.3, 0, .5, .15); bell(523.3, .14, .8, .15); };
+  function sparkle() { [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, i * .09, 1.6, .13)); jingle(0, 10); jingle(.45, 8); }
 
   // countdown to doors, 25 March 2027 19:00 CET
   const target = new Date('2027-03-25T19:00:00+01:00').getTime();
